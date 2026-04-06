@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetterState AI - Enter Flow State on Demand</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Outfit', 'sans-serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'space': '#0b0b0b',
+                        'electric': '#3b82f6',
+                        'cyan': '#06b6d4',
+                    },
+                    animation: {
+                        'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'gradient-shift': 'gradient-shift 15s ease infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0b0b;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Outfit', sans-serif;
+        }
+        
+        /* Animated gradient background */
+        .gradient-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 40% 60%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+            animation: gradient-shift 20s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0%, 100% {
+                background-position: 0% 0%, 100% 100%, 50% 50%;
+                transform: scale(1);
+            }
+            25% {
+                background-position: 50% 20%, 80% 60%, 30% 80%;
+            }
+            50% {
+                background-position: 100% 50%, 50% 100%, 80% 30%;
+                transform: scale(1.05);
+            }
+            75% {
+                background-position: 50% 80%, 20% 40%, 70% 60%;
+            }
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.2),
+                        0 0 30px -5px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Glow pulse animation for CTAs */
+        @keyframes glow-pulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.4),
+                            0 0 40px rgba(59, 130, 246, 0.2),
+                            0 0 60px rgba(59, 130, 246, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(59, 130, 246, 0.6),
+                            0 0 60px rgba(59, 130, 246, 0.3),
+                            0 0 90px rgba(59, 130, 246, 0.15);
+            }
+        }
+        
+        .cta-glow {
+            animation: glow-pulse 2.5s ease-in-out infinite;
+        }
+        
+        /* Float animation */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-10px) rotate(1deg);
+            }
+            66% {
+                transform: translateY(-5px) rotate(-1deg);
+            }
+        }
+        
+        /* Scroll reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+        
+        /* Hero stagger animation */
+        .hero-stagger {
+            opacity: 0;
+            transform: translateY(40px);
+            animation: heroFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes heroFadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-stagger-1 { animation-delay: 0.1s; }
+        .hero-stagger-2 { animation-delay: 0.25s; }
+        .hero-stagger-3 { animation-delay: 0.4s; }
+        .hero-stagger-4 { animation-delay: 0.55s; }
+        .hero-stagger-5 { animation-delay: 0.7s; }
+        
+        /* Border sweep animation */
+        .border-sweep {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .border-sweep::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .border-sweep:hover::before {
+            left: 100%;
+        }
+        
+        /* FAQ Accordion */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease;
+        }
+        
+        .faq-item.active .faq-content {
+            max-height: 500px;
+        }
+        
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+        
+        .faq-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        /* Mobile menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+        
+        /* Pricing highlight */
+        .pricing-highlight {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.15);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0b0b0b;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.5);
+        }
+        
+        /* SVG glow effect */
+        .svg-glow {
+            filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.5));
+        }
+        
+        /* Star rating */
+        .star {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Animated Background -->
+    <div class="gradient-mesh"></div>
+    
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center space-x-2">
+                    <svg class="w-8 h-8 text-electric svg-glow" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2" fill="none"/>
+                        <path d="M12 20C12 20 16 14 20 14C24 14 28 20 28 20C28 20 24 26 20 26C16 26 12 20 12 20Z" fill="currentColor" opacity="0.3"/>
+                        <circle cx="20" cy="20" r="4" fill="currentColor"/>
+                        <path d="M20 8V12M20 28V32M8 20H12M28 20H32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="font-display font-bold text-xl text-white">BetterState</span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#how-it-works" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">How It Works</a>
+                    <a href="#features" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Features</a>
+                    <a href="#pricing" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Pricing</a>
+                    <a href="#faq" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">FAQ</a>
+                    <a href="#cta" class="bg-electric hover:bg-blue-600 text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 border-sweep">
+                        Get Started
+                    </a>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-white p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 h-full w-72 glass md:hidden z-50">
+            <div class="p-6">
+                <button id="close-menu-btn" class="absolute top-4 right-4 text-white p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+                <div class="mt-12 flex flex-col space-y-6">
+                    <a href="#how-it-works" class="text-gray-300 hover:text-white transition-colors text-lg font-medium">How It Works</a>
+                    <a href="#features" class="text-gray-300 hover:text-white transition-colors text-lg font-medium">Features</a>
+                    <a href="#pricing" class="text-gray-300 hover:text-white transition-colors text-lg font-medium">Pricing</a>
+                    <a href="#faq" class="text-gray-300 hover:text-white transition-colors text-lg font-medium">FAQ</a>
+                    <a href="#cta" class="bg-electric hover:bg-blue-600 text-white px-6 py-3 rounded-full text-center font-semibold transition-all duration-300 mt-4">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-20 pb-16 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <!-- Hero Content -->
+                <div class="text-center lg:text-left">
+                    <div class="hero-stagger hero-stagger-1 inline-flex items-center px-4 py-2 rounded-full glass mb-6">
+                        <span class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></span>
+                        <span class="text-sm text-gray-300">Now with AI-powered personalization</span>
+                    </div>
+                    
+                    <h1 class="hero-stagger hero-stagger-2 font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-tight mb-6">
+                        Enter Flow State
+                        <span class="block bg-gradient-to-r from-electric via-cyan-400 to-electric bg-clip-text text-transparent">
+                            On Demand
+                        </span>
+                    </h1>
+                    
+                    <p class="hero-stagger hero-stagger-3 text-lg sm:text-xl text-gray-400 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        Neuroscience-based soundscapes that help you achieve deep focus in minutes. Backed by research, designed for peak performance.
+                    </p>
+                    
+                    <div class="hero-stagger hero-stagger-4 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
+                        <a href="#cta" class="cta-glow bg-electric hover:bg-blue-600 text-white px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 border-sweep inline-flex items-center justify-center">
+                            Start Free Trial
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </a>
+                        <a href="#how-it-works" class="glass hover:bg-white/10 text-white px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 inline-flex items-center justify-center">
+                            Learn More
+                        </a>
+                    </div>
+                    
+                    <div class="hero-stagger hero-stagger-5 flex items-center justify-center lg:justify-start space-x-4">
+                        <div class="flex -space-x-2">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 border-2 border-space"></div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 border-2 border-space"></div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 border-2 border-space"></div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-yellow-500 border-2 border-space"></div>
+                        </div>
+                        <div class="text-left">
+                            <div class="flex items-center">
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                                <span class="star">★</span>
+                            </div>
+                            <p class="text-sm text-gray-400">Trusted by 50,000+ deep workers</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hero Visual -->
+                <div class="hero-stagger hero-stagger-3 relative flex justify-center lg:justify-end">
+                    <div class="relative w-full max-w-lg animate-float">
+                        <!-- Abstract Focus/Brain SVG -->
+                        <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+                            <!-- Outer glow rings -->
+                            <circle cx="200" cy="200" r="180" stroke="url(#gradient1)" stroke-width="1" opacity="0.3"/>
+                            <circle cx="200" cy="200" r="150" stroke="url(#gradient1)" stroke-width="1" opacity="0.4"/>
+                            <circle cx="200" cy="200" r="120" stroke="url(#gradient1)" stroke-width="1.5" opacity="0.5"/>
+                            
+                            <!-- Neural network nodes -->
+                            <g class="animate-pulse" style="animation-duration: 3s;">
+                                <circle cx="200" cy="200" r="60" fill="url(#gradient2)" opacity="0.2"/>
+                                <circle cx="200" cy="200" r="40" fill="url(#gradient2)" opacity="0.3"/>
+                                <circle cx="200" cy="200" r="20" fill="url(#gradient1)"/>
+                            </g>
+                            
+                            <!-- Orbiting nodes -->
+                            <g style="transform-origin: 200px 200px; animation: spin 20s linear infinite;">
+                                <circle cx="200" cy="50" r="8" fill="#3b82f6" opacity="0.8"/>
+                                <circle cx="350" cy="200" r="6" fill="#06b6d4" opacity="0.7"/>
+                                <circle cx="200" cy="350" r="8" fill="#3b82f6" opacity="0.8"/>
+                                <circle cx="50" cy="200" r="6" fill="#06b6d4" opacity="0.7"/>
+                            </g>
+                            
+                            <!-- Connection lines -->
+                            <g stroke="url(#gradient1)" stroke-width="1" opacity="0.4">
+                                <line x1="200" y1="200" x2="200" y2="50"/>
+                                <line x1="200" y1="200" x2="350" y2="200"/>
+                                <line x1="200" y1="200" x2="200" y2="350"/>
+                                <line x1="200" y1="200" x2="50" y2="200"/>
+                                <line x1="200" y1="200" x2="280" y2="100"/>
+                                <line x1="200" y1="200" x2="300" y2="280"/>
+                                <line x1="200" y1="200" x2="120" y2="300"/>
+                                <line x1="200" y1="200" x2="100" y2="120"/>
+                            </g>
+                            
+                            <!-- Secondary nodes -->
+                            <circle cx="280" cy="100" r="5" fill="#3b82f6" opacity="0.6"/>
+                            <circle cx="300" cy="280" r="5" fill="#06b6d4" opacity="0.6"/>
+                            <circle cx="120" cy="300" r="5" fill="#3b82f6" opacity="0.6"/>
+                            <circle cx="100" cy="120" r="5" fill="#06b6d4" opacity="0.6"/>
+                            
+                            <!-- Sound waves -->
+                            <g stroke="#3b82f6" stroke-width="2" fill="none" opacity="0.3">
+                                <path d="M80 200 Q100 180 120 200 Q100 220 80 200"/>
+                                <path d="M60 200 Q90 160 120 200 Q90 240 60 200"/>
+                                <path d="M280 200 Q300 180 320 200 Q300 220 280 200"/>
+                                <path d="M280 200 Q310 160 340 200 Q310 240 280 200"/>
+                            </g>
+                            
+                            <!-- Gradients -->
+                            <defs>
+                                <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#3b82f6"/>
+                                    <stop offset="100%" stop-color="#06b6d4"/>
+                                </linearGradient>
+                                <radialGradient id="gradient2" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#3b82f6"/>
+                                    <stop offset="100%" stop-color="transparent"/>
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                        
+                        <!-- Floating particles -->
+                        <div class="absolute top-10 left-10 w-2 h-2 bg-electric rounded-full animate-pulse"></div>
+                        <div class="absolute top-20 right-20 w-3 h-3 bg-cyan-400 rounded-full animate-pulse" style="animation-delay: 0.5s;"></div>
+                        <div class="absolute bottom-20 left-20 w-2 h-2 bg-electric rounded-full animate-pulse" style="animation-delay: 1s;"></div>
+                        <div class="absolute bottom-10 right-10 w-3 h-3 bg-cyan-400 rounded-full animate-pulse" style="animation-delay: 1.5s;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Spin animation for orbiting elements -->
+        <style>
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        </style>
+    </section>
+    
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-24 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 lg:mb-20 reveal">
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+                    How It Works
+                </h2>
+                <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                    Three simple steps to unlock your brain's full potential
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 lg:gap-12 relative">
+                <!-- Connecting line (hidden on mobile) -->
+                <div class="hidden md:block absolute top-24 left-1/4 right-1/4 h-0.5 bg-gradient-to-r from-electric via-cyan-400 to-electric opacity-30"></div>
+                
+                <!-- Step 1 -->
+                <div class="reveal reveal-delay-1 text-center relative">
+                    <div class="relative inline-flex items-center justify-center w-20 h-20 rounded-2xl glass-card mb-6">
+                        <svg class="w-10 h-10 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/>
+                        </svg>
+                        <span class="absolute -top-2 -right-2 w-6 h-6 bg-electric rounded-full flex items-center justify-center text-xs font-bold text-white">1</span>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-white mb-3">Choose Your Focus</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Select from AI-curated soundscapes designed for different activities: deep work, creative flow, meditation, or sleep.
+                    </p>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="reveal reveal-delay-2 text-center relative">
+                    <div class="relative inline-flex items-center justify-center w-20 h-20 rounded-2xl glass-card mb-6">
+                        <svg class="w-10 h-10 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/>
+                        </svg>
+                        <span class="absolute -top-2 -right-2 w-6 h-6 bg-cyan-400 rounded-full flex items-center justify-center text-xs font-bold text-space">2</span>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-white mb-3">Put On Headphones</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Our binaural beats and spatial audio work best with headphones, creating an immersive 3D soundscape around you.
+                    </p>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="reveal reveal-delay-3 text-center relative">
+                    <div class="relative inline-flex items-center justify-center w-20 h-20 rounded-2xl glass-card mb-6">
+                        <svg class="w-10 h-10 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+                        </svg>
+                        <span class="absolute -top-2 -right-2 w-6 h-6 bg-electric rounded-full flex items-center justify-center text-xs font-bold text-white">3</span>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-white mb-3">Enter Flow State</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Within minutes, your brainwaves sync to the optimal frequency. Experience laser focus and effortless concentration.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section id="features" class="py-24 lg:py-32 relative">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-electric/5 to-transparent"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-16 lg:mb-20 reveal">
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+                    Powerful Features
+                </h2>
+                <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                    Everything you need to optimize your mental performance
+                </p>
+            </div>
+            
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                <!-- Feature 1 -->
+                <div class="reveal reveal-delay-1 glass-card rounded-2xl p-6 lg:p-8">
+                    <div class="w-12 h-12 rounded-xl bg-electric/10 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-lg font-semibold text-white mb-2">AI-Personalized</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Our AI learns your preferences and adapts soundscapes to your unique brain patterns over time.
+                    </p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="reveal reveal-delay-2 glass-card rounded-2xl p-6 lg:p-8">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-400/10 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-lg font-semibold text-white mb-2">Session Timer</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Set focus sessions with smart breaks. Our Pomodoro-style timer keeps you productive without burnout.
+                    </p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="reveal reveal-delay-3 glass-card rounded-2xl p-6 lg:p-8">
+                    <div class="w-12 h-12 rounded-xl bg-electric/10 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-lg font-semibold text-white mb-2">Progress Analytics</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Track your focus hours, flow state frequency, and productivity trends with beautiful dashboards.
+                    </p>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="reveal reveal-delay-4 glass-card rounded-2xl p-6 lg:p-8">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-400/10 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9.563C9 9.252 9.252 9 9.563 9h4.874c.311 0 .563.252.563.563v4.874c0 .311-.252.563-.563.563H9.564A.562.562 0 019 14.437V9.564z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-lg font-semibold text-white mb-2">Offline Mode</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Download your favorite soundscapes for offline use. Focus anywhere, even without internet.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-24 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 lg:mb-20 reveal">
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+                    Loved by Deep Workers
+                </h2>
+                <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                    Join thousands who've transformed their productivity
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="reveal reveal-delay-1 glass-card rounded-2xl p-8">
+                    <div class="flex items-center mb-4">
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                    </div>
+                    <p class="text-gray-300 mb-6 leading-relaxed">
+                        "BetterState AI has completely transformed how I work. I used to struggle with distractions for hours—now I'm in flow within 10 minutes. My productivity has doubled."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 mr-4"></div>
+                        <div>
+                            <p class="font-semibold text-white">Sarah Chen</p>
+                            <p class="text-sm text-gray-400">Software Engineer at Stripe</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="reveal reveal-delay-2 glass-card rounded-2xl p-8">
+                    <div class="flex items-center mb-4">
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                    </div>
+                    <p class="text-gray-300 mb-6 leading-relaxed">
+                        "As a writer, I need deep concentration. The AI-personalized soundscapes adapt to my writing sessions perfectly. It's like having a focus coach in my ears."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 mr-4"></div>
+                        <div>
+                            <p class="font-semibold text-white">Marcus Johnson</p>
+                            <p class="text-sm text-gray-400">Bestselling Author</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="reveal reveal-delay-3 glass-card rounded-2xl p-8">
+                    <div class="flex items-center mb-4">
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                        <span class="star text-lg">★</span>
+                    </div>
+                    <p class="text-gray-300 mb-6 leading-relaxed">
+                        "I was skeptical about 'focus apps,' but BetterState is different. The neuroscience backing is real, and I can feel the difference. Worth every penny."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 mr-4"></div>
+                        <div>
+                            <p class="font-semibold text-white">Emily Rodriguez</p>
+                            <p class="text-sm text-gray-400">Product Manager at Vercel</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-24 lg:py-32 relative">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-500/5 to-transparent"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-16 lg:mb-20 reveal">
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+                    Simple, Transparent Pricing
+                </h2>
+                <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+                    Start free, upgrade when you're ready. No hidden fees.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Free Plan -->
+                <div class="reveal reveal-delay-1 glass-card rounded-2xl p-8">
+                    <h3 class="font-display text-xl font-semibold text-white mb-2">Starter</h3>
+                    <p class="text-gray-400 text-sm mb-6">Perfect for trying out</p>
+                    <div class="mb-6">
+                        <span class="text-4xl font-bold text-white">$0</span>
+                        <span class="text-gray-400">/month</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            3 soundscapes
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Basic focus timer
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            30 min/day limit
+                        </li>
+                        <li class="flex items-center text-gray-500">
+                            <svg class="w-5 h-5 text-gray-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                            AI personalization
+                        </li>
+                    </ul>
+                    <a href="#cta" class="block w-full text-center glass hover:bg-white/10 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300">
+                        Get Started Free
+                    </a>
+                </div>
+                
+                <!-- Pro Plan (Highlighted) -->
+                <div class="reveal reveal-delay-2 glass-card pricing-highlight rounded-2xl p-8 relative transform md:scale-105">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                        <span class="bg-gradient-to-r from-electric to-cyan-400 text-white text-sm font-semibold px-4 py-1 rounded-full">
+                            Most Popular
+                        </span>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-white mb-2">Pro</h3>
+                    <p class="text-gray-400 text-sm mb-6">For serious focus practitioners</p>
+                    <div class="mb-6">
+                        <span class="text-4xl font-bold text-white">$12</span>
+                        <span class="text-gray-400">/month</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Unlimited soundscapes
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            AI personalization
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Unlimited focus time
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Progress analytics
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Offline downloads
+                        </li>
+                    </ul>
+                    <a href="#cta" class="cta-glow block w-full text-center bg-electric hover:bg-blue-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 border-sweep">
+                        Start Free Trial
+                    </a>
+                </div>
+                
+                <!-- Team Plan -->
+                <div class="reveal reveal-delay-3 glass-card rounded-2xl p-8">
+                    <h3 class="font-display text-xl font-semibold text-white mb-2">Team</h3>
+                    <p class="text-gray-400 text-sm mb-6">For organizations</p>
+                    <div class="mb-6">
+                        <span class="text-4xl font-bold text-white">$29</span>
+                        <span class="text-gray-400">/user/month</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Everything in Pro
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Team analytics
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Admin dashboard
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Priority support
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            SSO integration
+                        </li>
+                    </ul>
+                    <a href="#cta" class="block w-full text-center glass hover:bg-white/10 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300">
+                        Contact Sales
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- FAQ Section -->
+    <section id="faq" class="py-24 lg:py-32">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">
+                    Frequently Asked Questions
+                </h2>
+                <p class="text-lg text-gray-400">
+                    Everything you need to know about BetterState AI
+                </p>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- FAQ Item 1 -->
+                <div class="faq-item reveal glass-card rounded-xl overflow-hidden">
+                    <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+                        <span class="font-semibold text-white">How does the AI personalization work?</span>
+                        <svg class="faq-icon w-5 h-5 text-electric flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="text-gray-400 pb-6">
+                            Our AI analyzes your focus patterns, session times, and feedback to create personalized soundscapes. Over time, it learns which frequencies, volumes, and ambient sounds work best for your unique brain patterns, continuously optimizing your focus sessions.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 2 -->
+                <div class="faq-item reveal reveal-delay-1 glass-card rounded-xl overflow-hidden">
+                    <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+                        <span class="font-semibold text-white">Do I need headphones?</span>
+                        <svg class="faq-icon w-5 h-5 text-electric flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="text-gray-400 pb-6">
+                            While you can use BetterState without headphones, we strongly recommend them. Our binaural beats and spatial audio features require headphones to create the 3D soundscape effect that helps synchronize your brainwaves for optimal focus.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 3 -->
+                <div class="faq-item reveal reveal-delay-2 glass-card rounded-xl overflow-hidden">
+                    <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+                        <span class="font-semibold text-white">Is there really scientific backing?</span>
+                        <svg class="faq-icon w-5 h-5 text-electric flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="text-gray-400 pb-6">
+                            Yes! Our soundscapes are based on peer-reviewed research in neuroscience, including studies on binaural beats, isochronic tones, and pink noise. We've collaborated with neuroscientists from leading universities to validate our approach and continuously improve our algorithms.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 4 -->
+                <div class="faq-item reveal reveal-delay-3 glass-card rounded-xl overflow-hidden">
+                    <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+                        <span class="font-semibold text-white">Can I cancel my subscription anytime?</span>
+                        <svg class="faq-icon w-5 h-5 text-electric flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="text-gray-400 pb-6">
+                            Absolutely. You can cancel your subscription at any time with no questions asked. Your access continues until the end of your billing period. We also offer a 14-day free trial for Pro plans, so you can test everything before committing.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Item 5 -->
+                <div class="faq-item reveal reveal-delay-4 glass-card rounded-xl overflow-hidden">
+                    <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+                        <span class="font-semibold text-white">Does it work on mobile devices?</span>
+                        <svg class="faq-icon w-5 h-5 text-electric flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="text-gray-400 pb-6">
+                            Yes! BetterState AI is available on iOS, Android, and web. Our mobile apps include all the same features as the web version, plus offline downloads so you can focus anywhere—even without an internet connection.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Final CTA Section -->
+    <section id="cta" class="py-24 lg:py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-electric/20 via-cyan-500/20 to-electric/20"></div>
+        <div class="absolute inset-0">
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-electric/30 rounded-full blur-3xl"></div>
+        </div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center reveal">
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6">
+                    Ready to Unlock Your
+                    <span class="block bg-gradient-to-r from-electric via-cyan-400 to-electric bg-clip-text text-transparent">
+                        Full Potential?
+                    </span>
+                </h2>
+                <p class="text-lg text-gray-300 mb-10 max-w-2xl mx-auto">
+                    Join 50,000+ deep workers who've transformed their productivity. Start your free trial today—no credit card required.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#" class="cta-glow bg-white hover:bg-gray-100 text-space px-10 py-4 rounded-full text-lg font-semibold transition-all duration-300 inline-flex items-center justify-center">
+                        Start Free Trial
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="glass hover:bg-white/10 text-white px-10 py-4 rounded-full text-lg font-semibold transition-all duration-300 inline-flex items-center justify-center">
+                        Watch Demo
+                    </a>
+                </div>
+                <p class="text-sm text-gray-400 mt-6">
+                    14-day free trial • No credit card required • Cancel anytime
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <!-- Brand -->
+                <div>
+                    <a href="#" class="flex items-center space-x-2 mb-4">
+                        <svg class="w-8 h-8 text-electric" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2" fill="none"/>
+                            <path d="M12 20C12 20 16 14 20 14C24 14 28 20 28 20C28 20 24 26 20 26C16 26 12 20 12 20Z" fill="currentColor" opacity="0.3"/>
+                            <circle cx="20" cy="20" r="4" fill="currentColor"/>
+                        </svg>
+                        <span class="font-display font-bold text-xl text-white">BetterState</span>
+                    </a>
+                    <p class="text-gray-400 text-sm">
+                        Neuroscience-based focus for the modern knowledge worker.
+                    </p>
+                </div>
+                
+                <!-- Product -->
+                <div>
+                    <h4 class="font-semibold text-white mb-4">Product</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#features" class="text-gray-400 hover:text-white transition-colors text-sm">Features</a></li>
+                        <li><a href="#pricing" class="text-gray-400 hover:text-white transition-colors text-sm">Pricing</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Download</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Updates</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Company -->
+                <div>
+                    <h4 class="font-semibold text-white mb-4">Company</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">About</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Blog</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Careers</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Press</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Legal -->
+                <div>
+                    <h4 class="font-semibold text-white mb-4">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Privacy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Terms</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Security</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-gray-400 text-sm">
+                    © 2024 BetterState AI. All rights reserved.
+                </p>
+                <div class="flex items-center space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.25.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z" clip-rule="evenodd"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuLinks = mobileMenu.querySelectorAll('a');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+        });
+        
+        closeMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+        });
+        
+        mobileMenuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+            });
+        });
+        
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+        
+        revealElements.forEach(el => revealObserver.observe(el));
+        
+        // FAQ Accordion
+        const faqItems = document.querySelectorAll('.faq-item');
+        
+        faqItems.forEach(item => {
+            const trigger = item.querySelector('.faq-trigger');
+            
+            trigger.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                
+                // Close all other items
+                faqItems.forEach(otherItem => {
+                    otherItem.classList.remove('active');
+                });
+                
+                // Toggle current item
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+        
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll > 100) {
+                navbar.style.background = 'rgba(11, 11, 11, 0.9)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.03)';
+            }
+            
+            lastScroll = currentScroll;
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

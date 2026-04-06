@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetterState AI - Enter Flow State on Demand</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --electric-blue: #00f5ff;
+            --electric-glow: 0 0 20px rgba(0, 245, 255, 0.3);
+            --glass-bg: rgba(11, 11, 11, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0b0b0b;
+            color: #e5e7eb;
+            overflow-x: hidden;
+        }
+
+        .font-outfit {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .bg-gradient-mesh {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-gradient-mesh::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(0, 245, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(147, 51, 234, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 107, 53, 0.05) 0%, transparent 50%);
+            animation: gradientShift 15s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 0%;
+            }
+            100% {
+                background-position: 100% 100%;
+            }
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
+        }
+
+        .glow-pulse {
+            position: relative;
+            animation: glowPulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            from {
+                box-shadow: 0 0 10px rgba(0, 245, 255, 0.2);
+            }
+            to {
+                box-shadow: 0 0 30px rgba(0, 245, 255, 0.4), 0 0 50px rgba(0, 245, 255, 0.2);
+            }
+        }
+
+        .hero-text {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stagger-text {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .stagger-text:nth-child(1) { animation-delay: 0.1s; }
+        .stagger-text:nth-child(2) { animation-delay: 0.2s; }
+        .stagger-text:nth-child(3) { animation-delay: 0.3s; }
+        .stagger-text:nth-child(4) { animation-delay: 0.4s; }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .accordion-content.active {
+            max-height: 200px;
+        }
+
+        .nav-dropdown {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .nav-dropdown.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .floating-orbs {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.3;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            33% { transform: translateY(-50px) translateX(30px); }
+            66% { transform: translateY(20px) translateX(-40px); }
+        }
+
+        .testimonial-card {
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.05) 0%, rgba(147, 51, 234, 0.05) 100%);
+            border: 1px solid rgba(0, 245, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-mesh">
+    <!-- Floating Background Orbs -->
+    <div class="floating-orbs">
+        <div class="orb w-32 h-32 bg-cyan-400 top-20 left-10"></div>
+        <div class="orb w-24 h-24 bg-purple-400 top-60 right-20"></div>
+        <div class="orb w-40 h-40 bg-orange-400 bottom-40 left-1/4"></div>
+        <div class="orb w-16 h-16 bg-blue-400 top-1/2 right-1/3"></div>
+    </div>
+
+    <!-- Sticky Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-card mx-4 mt-4">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <span class="font-outfit font-bold text-xl text-white">BetterState AI</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#how-it-works" class="text-gray-300 hover:text-white transition-colors">How It Works</a>
+                    <a href="#features" class="text-gray-300 hover:text-white transition-colors">Features</a>
+                    <a href="#pricing" class="text-gray-300 hover:text-white transition-colors">Pricing</a>
+                    <a href="#testimonials" class="text-gray-300 hover:text-white transition-colors">Testimonials</a>
+                    <a href="#faq" class="text-gray-300 hover:text-white transition-colors">FAQ</a>
+                    <a href="#cta" class="bg-white text-gray-900 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors">Get Started</a>
+                </div>
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Dropdown -->
+            <div id="mobile-dropdown" class="nav-dropdown md:hidden bg-gray-900/80 backdrop-blur-md rounded-lg mt-4 p-4">
+                <div class="flex flex-col space-y-3">
+                    <a href="#how-it-works" class="text-gray-300 hover:text-white transition-colors">How It Works</a>
+                    <a href="#features" class="text-gray-300 hover:text-white transition-colors">Features</a>
+                    <a href="#pricing" class="text-gray-300 hover:text-white transition-colors">Pricing</a>
+                    <a href="#testimonials" class="text-gray-300 hover:text-white transition-colors">Testimonials</a>
+                    <a href="#faq" class="text-gray-300 hover:text-white transition-colors">FAQ</a>
+                    <a href="#cta" class="bg-white text-gray-900 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors text-center">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="min-h-screen flex items-center justify-center px-6 pt-24">
+        <div class="max-w-6xl mx-auto text-center">
+            <h1 class="font-outfit font-bold text-5xl md:text-7xl lg:text-8xl text-white leading-tight stagger-text">
+                Enter Flow State<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">on Demand</span>
+            </h1>
+
+            <p class="font-outfit text-xl md:text-2xl text-gray-300 mt-8 max-w-3xl mx-auto stagger-text" style="animation-delay: 0.5s">
+                Neuroscience-backed soundscapes that help you achieve deep focus instantly. Backed by 50,000+ users.
+            </p>
+
+            <div class="mt-12 stagger-text" style="animation-delay: 0.7s">
+                <a href="#cta" class="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-cyan-400 to-blue-500 text-gray-900 font-semibold rounded-xl glow-pulse hover:shadow-[0_0_30px_rgba(0,245,255,0.5)] transition-all">
+                    Start Free Trial
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                    </svg>
+                </a>
+            </div>
+
+            <div class="mt-12 text-gray-400 stagger-text" style="animation-delay: 0.9s">
+                <span class="text-yellow-400">★★★★★</span> Trusted by 50,000+ deep workers
+            </div>
+
+            <!-- Hero Illustration -->
+            <div class="mt-16 relative">
+                <div class="glass-card p-8 max-w-4xl mx-auto">
+                    <svg viewBox="0 0 800 400" class="w-full h-auto">
+                        <!-- Brain waves -->
+                        <g fill="none" stroke="url(#waveGradient)" stroke-width="3">
+                            <path d="M50 200 Q 150 150 250 200 T 450 200 T 650 200" />
+                            <path d="M50 220 Q 150 170 250 220 T 450 220 T 650 220" />
+                            <path d="M50 240 Q 150 190 250 240 T 450 240 T 650 240" />
+                        </g>
+
+                        <!-- Brain nodes -->
+                        <g fill="rgba(0, 245, 255, 0.3)">
+                            <circle cx="200" cy="180" r="25" />
+                            <circle cx="350" cy="160" r="20" />
+                            <circle cx="500" cy="190" r="28" />
+                            <circle cx="600" cy="170" r="22" />
+                        </g>
+
+                        <!-- Connection lines -->
+                        <g stroke="rgba(0, 245, 255, 0.5)" stroke-width="2">
+                            <line x1="200" y1="180" x2="350" y2="160" />
+                            <line x1="350" y1="160" x2="500" y2="190" />
+                            <line x1="200" y1="180" x2="500" y2="190" />
+                        </g>
+
+                        <!-- Floating particles -->
+                        <g fill="rgba(0, 245, 255, 0.6)">
+                            <circle cx="100" cy="100" r="4" />
+                            <circle cx="700" cy="120" r="3" />
+                            <circle cx="400" cy="80" r="5" />
+                            <circle cx="200" cy="300" r="3" />
+                            <circle cx="600" cy="320" r="4" />
+                        </g>
+
+                        <!-- Gradient definition -->
+                        <defs>
+                            <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#00f5ff" />
+                                <stop offset="50%" stop-color="#3b82f6" />
+                                <stop offset="100%" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-outfit font-bold text-4xl md:text-5xl text-white">How It Works</h2>
+                <p class="text-gray-400 mt-4 max-w-2xl mx-auto">Three simple steps to unlock your peak performance</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-12 items-center">
+                <!-- Step 1 -->
+                <div class="text-center">
+                    <div class="glass-card p-6 w-20 h-20 mx-auto flex items-center justify-center mb-6">
+                        <svg class="w-10 h-10 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white">1. Choose Your Soundscape</h3>
+                    <p class="text-gray-400 mt-3">Browse our library of neuroscience-optimized soundscapes designed for deep work, meditation, and creativity.</p>
+                </div>
+
+                <!-- Connecting line -->
+                <div class="hidden md:block h-16 w-full border-t border-dashed border-gray-600 relative">
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center">
+                        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="text-center">
+                    <div class="glass-card p-6 w-20 h-20 mx-auto flex items-center justify-center mb-6">
+                        <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.636 5.636a9 9 0 0112.728 0m-12.728 0a9 9 0 000 12.728m0-12.728l12.728 12.728"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white">2. Customize Your Session</h3>
+                    <p class="text-gray-400 mt-3">Adjust duration, intensity, and mix your favorite soundscapes with binaural beats for maximum focus.</p>
+                </div>
+
+                <!-- Connecting line -->
+                <div class="md:col-span-1"></div>
+
+                <!-- Step 3 -->
+                <div class="text-center md:col-start-3">
+                    <div class="glass-card p-6 w-20 h-20 mx-auto flex items-center justify-center mb-6">
+                        <svg class="w-10 h-10 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a9 9 0 010 12.728M12 21a9 9 0 000-12.728m0 0l-3.414-3.414"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white">3. Enter Flow State</h3>
+                    <p class="text-gray-400 mt-3">Hit play and let our AI guide you into deep focus with adaptive soundscapes that respond to your brainwaves.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-outfit font-bold text-4xl md:text-5xl text-white">Powerful Features</h2>
+                <p class="text-gray-400 mt-4 max-w-2xl mx-auto">Everything you need for uninterrupted deep work</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 hover:-translate-y-2 hover:scale-[1.02] transition-all">
+                    <div class="glass-card w-16 h-16 flex items-center justify-center mb-6 mx-auto">
+                        <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a9 9 0 010 12.728M12 21a9 9 0 000-12.728m0 0l-3.414-3.414"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white text-center">Neuroscience Optimized</h3>
+                    <p class="text-gray-400 mt-4 text-center">Soundscapes designed based on EEG research to maximize focus and productivity.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 hover:-translate-y-2 hover:scale-[1.02] transition-all">
+                    <div class="glass-card w-16 h-16 flex items-center justify-center mb-6 mx-auto">
+                        <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white text-center">Adaptive AI</h3>
+                    <p class="text-gray-400 mt-4 text-center">Our AI adjusts soundscapes in real-time based on your focus levels.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 hover:-translate-y-2 hover:scale-[1.02] transition-all">
+                    <div class="glass-card w-16 h-16 flex items-center justify-center mb-6 mx-auto">
+                        <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.636 5.636a9 9 0 0112.728 0m-12.728 0a9 9 0 000 12.728m0-12.728l12.728 12.728"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white text-center">Cross-Platform</h3>
+                    <p class="text-gray-400 mt-4 text-center">Works seamlessly across desktop, mobile, and web browsers.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="glass-card p-8 hover:-translate-y-2 hover:scale-[1.02] transition-all">
+                    <div class="glass-card w-16 h-16 flex items-center justify-center mb-6 mx-auto">
+                        <svg class="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white text-center">Offline Mode</h3>
+                    <p class="text-gray-400 mt-4 text-center">Download soundscapes for offline use during travel or commutes.</p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="glass-card p-8 hover:-translate-y-2 hover:scale-[1.02] transition-all">
+                    <div class="glass-card w-16 h-16 flex items-center justify-center mb-6 mx-auto">
+                        <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white text-center">Focus Tracking</h3>
+                    <p class="text-gray-400 mt-4 text-center">Monitor your focus levels over time with detailed analytics and insights.</p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="glass-card p-8 hover:-translate-y-2 hover:scale-[1.02] transition-all">
+                    <div class="glass-card w-16 h-16 flex items-center justify-center mb-6 mx-auto">
+                        <svg class="w-8 h-8 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-outfit font-bold text-xl text-white text-center">Custom Presets</h3>
+                    <p class="text-gray-400 mt-4 text-center">Save your favorite sound combinations for instant access.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-outfit font-bold text-4xl md:text-5xl text-white">Success Stories</h2>
+                <p class="text-gray-400 mt-4 max-w-2xl mx-auto">Join thousands of professionals who've transformed their productivity</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="testimonial-card p-8 rounded-xl">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-gray-700 rounded-full flex items-center justify-center mr-4">
+                            <span class="font-outfit font-bold text-white">JD</span>
+                        </div>
+                        <div>
+                            <h4 class="font-outfit font-semibold text-white">Jane Doe</h4>
+                            <p class="text-gray-400 text-sm">Software Engineer</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-300">"BetterState AI helped me increase my deep work sessions from 2 hours to 5+ hours daily. My code quality has never been better."</p>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="testimonial-card p-8 rounded-xl">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-gray-700 rounded-full flex items-center justify-center mr-4">
+                            <span class="font-outfit font-bold text-white">MS</span>
+                        </div>
+                        <div>
+                            <h4 class="font-outfit font-semibold text-white">Michael Smith</h4>
+                            <p class="text-gray-400 text-sm">Product Manager</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-300">"The adaptive AI feature is incredible. It actually responds to my focus levels and adjusts the soundscape accordingly. Game changer for meetings."</p>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="testimonial-card p-8 rounded-xl">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-gray-700 rounded-full flex items-center justify-center mr-4">
+                            <span class="font-outfit font-bold text-white">LR</span>
+                        </div>
+                        <div>
+                            <h4 class="font-outfit font-semibold text-white">Lisa Rodriguez</h4>
+                            <p class="text-gray-400 text-sm">UX Designer</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-300">"I use BetterState during my design sprints. The neuroscience-backed soundscapes help me stay in flow for hours without mental fatigue."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-outfit font-bold text-4xl md:text-5xl text-white">Simple, Transparent Pricing</h2>
+                <p class="text-gray-400 mt-4 max-w-2xl mx-auto">No hidden fees. Cancel anytime.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Free Plan -->
+                <div class="glass-card p-8 text-center">
+                    <h3 class="font-outfit font-bold text-2xl text-white">Free</h3>
+                    <p class="text-gray-400 mt-2">Perfect for getting started</p>
+                    <div class="my-8">
+                        <span class="text-5xl font-bold text-white">$0</span>
+                        <span class="text-gray-400">/month</span>
+                    </div>
+                    <ul class="space-y-4 text-left">
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            10 soundscapes
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            30-minute sessions
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            Basic analytics
+                        </li>
+                    </ul>
+                    <button class="w-full mt-8 py-3 border border-gray-600 text-white rounded-lg hover:border-cyan-400 transition-colors">Get Started</button>
+                </div>
+
+                <!-- Pro Plan (Highlighted) -->
+                <div class="glass-card p-8 text-center border-2 border-cyan-400 glow-pulse">
+                    <h3 class="font-outfit font-bold text-2xl text-white">Pro</h3>
+                    <p class="text-gray-400 mt-2">For serious focus seekers</p>
+                    <div class="my-8">
+                        <span class="text-5xl font-bold text-white">$19</span>
+                        <span class="text-gray-400">/month</span>
+                    </div>
+                    <ul class="space-y-4 text-left">
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            All 50+ soundscapes
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            Unlimited session duration
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            Advanced AI adaptation
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            Offline mode
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            Custom presets
+                        </li>
+                    </ul>
+                    <button class="w-full mt-8 py-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-gray-900 font-semibold rounded-lg hover:shadow-[0_0_20px_rgba(0,245,255,0.3)] transition-all">Get Started</button>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="glass-card p-8 text-center">
+                    <h3 class="font-outfit font-bold text-2xl text-white">Enterprise</h3>
+                    <p class="text-gray-400 mt-2">For teams and organizations</p>
+                    <div class="my-8">
+                        <span class="text-5xl font-bold text-white">$49</span>
+                        <span class="text-gray-400">/month</span>
+                    </div>
+                    <ul class="space-y-4 text-left">
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            All Pro features
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            Team analytics dashboard
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            Priority support
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <svg class="w-5 h-5 text-cyan-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            API access
+                        </li>
+                    </ul>
+                    <button class="w-full mt-8 py-3 border border-gray-600 text-white rounded-lg hover:border-cyan-400 transition-colors">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-24 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-outfit font-bold text-4xl md:text-5xl text-white">Frequently Asked Questions</h2>
+            </div>
+
+            <div class="space-y-4">
+                <!-- FAQ Item 1 -->
+                <div class="glass-card">
+                    <button class="accordion-btn w-full p-6 text-left flex justify-between items-center" data-target="faq-1">
+                        <span class="font-outfit font-semibold text-white text-lg">How does BetterState AI help me enter flow state?</span>
+                        <svg class="w-6 h-6 text-cyan-400 transform transition-transform" id="faq-1-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="faq-1" class="accordion-content px-6 pb-6">
+                        <p class="text-gray-400">Our soundscapes are designed based on neuroscience research into brainwave entrainment. The specific frequencies and patterns help guide your brain into alpha and theta states associated with deep focus and creativity.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="glass-card">
+                    <button class="accordion-btn w-full p-6 text-left flex justify-between items-center" data-target="faq-2">
+                        <span class="font-outfit font-semibold text-white text-lg">Do I need special equipment?</span>
+                        <svg class="w-6 h-6 text-cyan-400 transform transition-transform" id="faq-2-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="faq-2" class="accordion-content px-6 pb-6">
+                        <p class="text-gray-400">No! BetterState AI works with any standard headphones or speakers. For best results, use over-ear headphones to immerse yourself in the soundscapes.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="glass-card">
+                    <button class="accordion-btn w-full p-6 text-left flex justify-between items-center" data-target="faq-3">
+                        <span class="font-outfit font-semibold text-white text-lg">Can I use it during work calls or meetings?</span>
+                        <svg class="w-6 h-6 text-cyan-400 transform transition-transform" id="faq-3-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="faq-3" class="accordion-content px-6 pb-6">
+                        <p class="text-gray-400">Absolutely! Our "Meeting Focus" soundscapes are specifically designed to help you stay present and engaged during calls while maintaining mental clarity.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 4 -->
+                <div class="glass-card">
+                    <button class="accordion-btn w-full p-6 text-left flex justify-between items-center" data-target="faq-4">
+                        <span class="font-outfit font-semibold text-white text-lg">How long should I use BetterState AI each day?</span>
+                        <svg class="w-6 h-6 text-cyan-400 transform transition-transform" id="faq-4-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="faq-4" class="accordion-content px-6 pb-6">
+                        <p class="text-gray-400">We recommend starting with 25-50 minute sessions (Pomodoro technique) and gradually increasing as you become more comfortable with the soundscapes. Many users report 3-5 hour deep work sessions after regular use.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 5 -->
+                <div class="glass-card">
+                    <button class="accordion-btn w-full p-6 text-left flex justify-between items-center" data-target="faq-5">
+                        <span class="font-outfit font-semibold text-white text-lg">Is BetterState AI safe?</span>
+                        <svg class="w-6 h-6 text-cyan-400 transform transition-transform" id="faq-5-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="faq-5" class="accordion-content px-6 pb-6">
+                        <p class="text-gray-400">Yes! All our soundscapes are designed within safe volume ranges and frequency bands. We've worked with neuroscientists to ensure our soundscapes are both effective and safe for regular use.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA Section -->
+    <section id="cta" class="py-32 px-6">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="glass-card p-12 max-w-3xl mx-auto">
+                <h2 class="font-outfit font-bold text-4xl md:text-5xl text-white">Start Your Focus Journey Today</h2>
+                <p class="text-gray-400 mt-6 text-lg">Join 50,000+ professionals who've transformed their productivity with BetterState AI</p>
+
+                <div class="mt-10">
+                    <a href="#" class="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-cyan-400 to-blue-500 text-gray-900 font-semibold rounded-xl glow-pulse hover:shadow-[0_0_30px_rgba(0,245,255,0.5)] transition-all">
+                        Start Free Trial
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </a>
+                </div>
+
+                <p class="text-gray-500 mt-6">No credit card required. Cancel anytime.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-6 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                    <div class="w-8 h-8 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <span class="font-outfit font-bold text-xl text-white">BetterState AI</span>
+                </div>
+
+                <div class="text-gray-400 text-sm">
+                    © 2024 BetterState AI. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileDropdown = document.getElementById('mobile-dropdown');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileDropdown.classList.toggle('active');
+        });
+
+        // FAQ Accordion
+        const accordionBtns = document.querySelectorAll('.accordion-btn');
+
+        accordionBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                const content = document.getElementById(targetId);
+                const icon = document.getElementById(`${targetId}-icon`);
+
+                // Close all other accordions
+                accordionBtns.forEach(otherBtn => {
+                    if (otherBtn !== btn) {
+                        const otherTargetId = otherBtn.getAttribute('data-target');
+                        const otherContent = document.getElementById(otherTargetId);
+                        const otherIcon = document.getElementById(`${otherTargetId}-icon`);
+
+                        otherContent.classList.remove('active');
+                        otherIcon.style.transform = 'rotate(0deg)';
+                    }
+                });
+
+                // Toggle current accordion
+                content.classList.toggle('active');
+                icon.style.transform = content.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0deg)';
+            });
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+
+                    // Close mobile menu if open
+                    mobileDropdown.classList.remove('active');
+                }
+            });
+        });
+
+        // Scroll animations with IntersectionObserver
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe hero section
+        const heroSection = document.getElementById('hero');
+        if (heroSection) {
+            heroSection.style.opacity = '0';
+            heroSection.style.transform = 'translateY(30px)';
+            heroSection.style.transition = 'opacity 1s ease-out, transform 1s ease-out';
+            observer.observe(heroSection);
+        }
+
+        // Observe other sections
+        document.querySelectorAll('section:not(#hero)').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'opacity 0.8s ease-out 0.2s, transform 0.8s ease-out 0.2s';
+            observer.observe(section);
+        });
+
+        // Animate floating orbs on scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const orbs = document.querySelectorAll('.orb');
+            orbs.forEach((orb, index) => {
+                const speed = 0.5 + (index * 0.1);
+                orb.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+    </script>
+</body>
+</html>
